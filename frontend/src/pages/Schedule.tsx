@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { SsgoiTransition } from '@ssgoi/react'
 
 type Day = 1 | 2 | 3
 
@@ -8,7 +9,7 @@ const scheduleData = {
     { time: '오후 7:00', title: '개회식', icon: 'campaign' },
     { time: '오후 7:30', title: 'Portal 워크샵 & 데모', icon: 'laptop_mac' },
     { time: '오후 8:30', title: '팀 구성', icon: 'groups' },
-    { time: '오후 9:00', title: '해킹 시작!', icon: 'rocket_launch' },
+    { time: '오후 9:00', title: '바이브 시작!', icon: 'rocket_launch' },
   ],
   2: [
     { time: '오전 9:00', title: '아침 식사', icon: 'restaurant' },
@@ -38,8 +39,9 @@ export default function Schedule() {
   const [activeDay, setActiveDay] = useState<Day>(1)
 
   return (
-    <div className="flex-1 px-4 sm:px-6 md:px-10 lg:px-20 xl:px-40 py-10">
-      <div className="flex flex-col max-w-[960px] flex-1 mx-auto">
+    <SsgoiTransition id="/schedule">
+      <div className="flex-1 px-4 sm:px-6 md:px-10 lg:px-20 xl:px-40 py-10">
+        <div className="flex flex-col max-w-[960px] flex-1 mx-auto">
         {/* Page Heading */}
         <div className="flex flex-wrap justify-between gap-3 p-4">
           <h1 className="text-white text-4xl font-black leading-tight tracking-[-0.033em] min-w-72">행사 일정</h1>
@@ -103,10 +105,11 @@ export default function Schedule() {
             </a>
           </div>
           <p className="text-slate-400 text-base font-normal leading-normal">
-            © 2025 Portal Hackathon. All rights reserved.
+            © 2025 Portal VibeCon. All rights reserved.
           </p>
         </footer>
+        </div>
       </div>
-    </div>
+    </SsgoiTransition>
   )
 }

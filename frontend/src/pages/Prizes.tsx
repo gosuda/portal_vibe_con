@@ -1,5 +1,7 @@
+import { SsgoiTransition } from '@ssgoi/react'
+
 const prizes = [
-  { title: 'Grand Prize', prize: '뿌링클 치킨 5마리', extra: '+ Cloud Credits', highlight: true },
+  { title: 'Grand Prize', prize: '뿌링클 치킨 5마리', extra: '+ 고수다 멤버 초대', highlight: true },
   { title: '2nd Place', prize: '싸이버거 10개' },
   { title: '3rd Place', prize: '싸이버거 5개' },
   { title: 'Best Use of Portal', prize: '싸이버거 3개' },
@@ -26,9 +28,10 @@ const judges = [
 
 export default function Prizes() {
   return (
-    <div className="flex flex-1 justify-center py-5">
-      <div className="flex w-full max-w-5xl flex-col px-4">
-        <main className="flex flex-col gap-12 sm:gap-16 mt-12 sm:mt-16">
+    <SsgoiTransition id="/prizes">
+      <div className="flex flex-1 justify-center py-5">
+        <div className="flex w-full max-w-5xl flex-col px-4">
+          <main className="flex flex-col gap-12 sm:gap-16 mt-12 sm:mt-16">
           {/* Header */}
           <div className="flex flex-wrap justify-between gap-3 px-4">
             <div className="flex max-w-2xl flex-col gap-3">
@@ -124,8 +127,9 @@ export default function Prizes() {
               ))}
             </div>
           </section>
-        </main>
+          </main>
+        </div>
       </div>
-    </div>
+    </SsgoiTransition>
   )
 }

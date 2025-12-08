@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { SsgoiTransition } from '@ssgoi/react'
 
 const features = [
   {
@@ -14,7 +15,7 @@ const features = [
   {
     icon: 'rocket_launch',
     title: '즉시 배포',
-    desc: '해커톤 중 복잡한 배포 파이프라인이 필요 없습니다.',
+    desc: '포탈 바이브콘 중 복잡한 배포 파이프라인이 필요 없습니다.',
   },
   {
     icon: 'dns',
@@ -24,33 +25,34 @@ const features = [
 ]
 
 const resources = [
-  { icon: 'code', title: 'GitHub 저장소', href: '#' },
-  { icon: 'description', title: '문서', href: '#' },
-  { icon: 'folder_zip', title: '예제 프로젝트', href: '#' },
-  { icon: 'forum', title: 'Discord 커뮤니티', href: '#' },
+  { icon: 'code', title: 'GitHub 저장소', href: 'https://github.com/gosuda/portal' },
+  { icon: 'description', title: '문서', href: 'https://github.com/gosuda/portal' },
+  { icon: 'folder_zip', title: '예제 프로젝트', href: 'https://github.com/gosuda/portal' },
+  { icon: 'chat', title: '카카오톡 오픈채팅', href: 'https://open.kakao.com/o/gd5mx3E' },
 ]
 
 export default function PortalGuide() {
   return (
-    <div className="px-4 sm:px-8 md:px-20 lg:px-40 flex flex-1 justify-center py-5">
-      <div className="flex flex-col max-w-[960px] flex-1">
+    <SsgoiTransition id="/guide">
+      <div className="px-4 sm:px-8 md:px-20 lg:px-40 flex flex-1 justify-center py-5 overflow-x-hidden">
+        <div className="flex flex-col max-w-[960px] flex-1 w-full min-w-0">
         {/* Hero Section */}
         <div className="flex flex-col gap-6 px-4 py-16 md:flex-row md:items-center">
           <div className="flex flex-col gap-6 md:min-w-[400px] md:justify-center">
             <div className="flex flex-col gap-2 text-left">
               <h1 className="text-white text-4xl font-black leading-tight tracking-[-0.033em] md:text-5xl">
-                해커톤 전에 Portal 배우기
+                포탈 바이브콘 전에 Portal 배우기
               </h1>
               <h2 className="text-white/70 text-sm font-normal leading-normal md:text-base">
                 Portal은 로컬 개발 환경에서 공개 URL로 보안 터널을 생성하여, 진행 중인 작업을 어디서든 누구와든 공유할 수 있게 합니다.
-                해커톤 데모와 협업에 완벽합니다.
+                포탈 바이브콘 데모와 협업에 완벽합니다.
               </h2>
             </div>
             <Link
               to="/register"
               className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 md:h-12 md:px-5 bg-primary text-white text-sm font-bold md:text-base hover:bg-primary/90 transition-colors"
             >
-              해커톤 등록하기!
+              포탈 바이브콘 등록하기!
             </Link>
           </div>
           <div
@@ -88,13 +90,13 @@ export default function PortalGuide() {
           </div>
 
           {/* Command Example */}
-          <div className="mt-4 p-4 bg-[#231b27] rounded-lg border border-[#4c3b54]">
-            <pre>
+          <div className="mt-4 p-4 bg-[#231b27] rounded-lg border border-[#4c3b54] overflow-x-auto">
+            <pre className="whitespace-pre-wrap break-all sm:whitespace-pre sm:break-normal">
               <code className="font-mono text-sm text-[#b09cba]">
                 <span className="text-primary/70">$</span> portal http 3000
               </code>
             </pre>
-            <pre>
+            <pre className="whitespace-pre-wrap break-all sm:whitespace-pre sm:break-normal">
               <code className="font-mono text-sm text-white">
                 &gt; Forwarding https://unique-name.portal.live -&gt; http://localhost:3000
               </code>
@@ -112,7 +114,7 @@ export default function PortalGuide() {
               Portal은 빠른 개발과 안전한 공유를 위한 기능들로 가득합니다.
             </p>
           </div>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {features.map((feature) => (
               <div
                 key={feature.title}
@@ -168,17 +170,18 @@ export default function PortalGuide() {
           <div className="flex flex-col items-center gap-4">
             <h2 className="text-white text-3xl font-bold">빌드할 준비 되셨나요?</h2>
             <p className="text-white/70 max-w-md">
-              해커톤에 참여하고 Portal로 멋진 프로젝트를 만들어보세요.
+              포탈 바이브콘에 참여하고 Portal로 멋진 프로젝트를 만들어보세요.
             </p>
             <Link
               to="/register"
               className="mt-4 flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-primary text-white text-base font-bold hover:bg-primary/90 transition-colors"
             >
-              해커톤 등록하기!
+              포탈 바이브콘 등록하기!
             </Link>
           </div>
         </div>
+        </div>
       </div>
-    </div>
+    </SsgoiTransition>
   )
 }

@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import { SsgoiTransition } from '@ssgoi/react'
 
 type Category = 'all' | 'general' | 'registration' | 'teams' | 'technical' | 'prizes'
 
 const faqs = [
   {
-    q: 'Portal Hackathon이란 무엇인가요?',
-    a: 'Portal Hackathon은 개발자, 디자이너, 혁신가들이 모여 Portal 플랫폼을 사용하여 창의적인 프로젝트를 만드는 행사입니다.',
+    q: '포탈 바이브콘이란 무엇인가요?',
+    a: '포탈 바이브콘은 개발자, 디자이너, 혁신가들이 모여 Portal 플랫폼을 사용하여 창의적인 프로젝트를 만드는 행사입니다.',
     category: 'general',
   },
   {
@@ -25,7 +26,7 @@ const faqs = [
   },
   {
     q: '참가비가 있나요?',
-    a: '아니요, Portal Hackathon 참가는 완전 무료입니다. 워크샵, 멘토링, 식사, 기념품 등이 모두 제공됩니다.',
+    a: '아니요, 포탈 바이브콘 참가는 완전 무료입니다. 워크샵, 멘토링, 식사, 기념품 등이 모두 제공됩니다.',
     category: 'registration',
   },
   {
@@ -50,7 +51,7 @@ const faqs = [
   },
   {
     q: '행사 전에 작업을 시작해도 되나요?',
-    a: '모든 코드와 디자인 작업은 해커톤 기간 중에 이루어져야 합니다. 단, 아이디어 구상과 도구 및 플랫폼 숙지는 미리 하셔도 됩니다.',
+    a: '모든 코드와 디자인 작업은 포탈 바이브콘 기간 중에 이루어져야 합니다. 단, 아이디어 구상과 도구 및 플랫폼 숙지는 미리 하셔도 됩니다.',
     category: 'technical',
   },
 ]
@@ -76,8 +77,9 @@ export default function Faq() {
   })
 
   return (
-    <div className="px-4 sm:px-10 md:px-20 lg:px-40 flex flex-1 justify-center py-10 sm:py-16">
-      <div className="flex flex-col max-w-[960px] flex-1 gap-6">
+    <SsgoiTransition id="/faq">
+      <div className="px-4 sm:px-10 md:px-20 lg:px-40 flex flex-1 justify-center py-10 sm:py-16">
+        <div className="flex flex-col max-w-[960px] flex-1 gap-6">
         {/* Page Heading */}
         <div className="flex flex-wrap justify-center text-center gap-3 p-4">
           <h1 className="text-white text-4xl sm:text-5xl font-black leading-tight tracking-[-0.033em]">
@@ -140,12 +142,13 @@ export default function Faq() {
         {/* Contact */}
         <p className="text-gray-400 text-base font-normal leading-normal pb-3 pt-6 px-4 text-center">
           더 궁금한 점이 있으신가요?{' '}
-          <a className="text-primary hover:underline" href="mailto:contact@portalhackathon.com">
-            contact@portalhackathon.com
+          <a className="text-primary hover:underline" href="mailto:contact@portalvibecon.com">
+            contact@portalvibecon.com
           </a>
           으로 문의해 주세요.
         </p>
+        </div>
       </div>
-    </div>
+    </SsgoiTransition>
   )
 }
