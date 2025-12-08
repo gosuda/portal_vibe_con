@@ -1,0 +1,7 @@
+export { default as Landing } from './Landing'
+export { default as Register } from './Register'
+export { default as Participants } from './Participants'
+export { default as Schedule } from './Schedule'
+export { default as Prizes } from './Prizes'
+export { default as Faq } from './Faq'
+export { default as PortalGuide } from './PortalGuide'

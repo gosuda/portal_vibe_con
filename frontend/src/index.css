@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+/* Custom theme colors from Stitch design */
+@theme {
+  --color-primary: #a60df2;
+  --color-background-light: #f7f5f8;
+  --color-background-dark: #1c1022;
+  --font-family-display: "Space Grotesk", sans-serif;
+}
+
+/* Base styles */
+body {
+  margin: 0;
+  font-family: var(--font-family-display);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Dark mode by default */
+html {
+  color-scheme: dark;
+}
