@@ -63,7 +63,7 @@ export default function Layout() {
       </header>
 
       {/* Main Content */}
-      <main style={{ position: 'relative', height: '100vh', overflowY: 'auto' }}>
+      <main style={{ position: 'relative', height: 'calc(100vh - 64.8px)', overflowY: 'auto' }}>
         <Outlet />
       </main>
 

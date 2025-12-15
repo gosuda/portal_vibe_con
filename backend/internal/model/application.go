@@ -1,108 +1,63 @@
 package model
 
 import (
-	"database/sql/driver"
-	"encoding/json"
 	"time"
 )
 
-type StringSlice []string
-
-func (s StringSlice) Value() (driver.Value, error) {
-	if s == nil {
-		return "[]", nil
-	}
-	return json.Marshal(s)
-}
-
-func (s *StringSlice) Scan(value interface{}) error {
-	if value == nil {
-		*s = []string{}
-		return nil
-	}
-	bytes, ok := value.([]byte)
-	if !ok {
-		str, ok := value.(string)
-		if !ok {
-			*s = []string{}
-			return nil
-		}
-		bytes = []byte(str)
-	}
-	return json.Unmarshal(bytes, s)
-}
-
 type Application struct {
-	ID                uint        `json:"id"`
-	Name              string      `json:"name"`
-	Email             string      `json:"email"`
-	Phone             string      `json:"-"`
-	Organization      string      `json:"organization"`
-	Role              string      `json:"role"`
-	ParticipationType string      `json:"participation_type"`
-	TeamName          string      `json:"team_name,omitempty"`
-	TeamSize          int         `json:"team_size,omitempty"`
-	LookingForTeam    bool        `json:"looking_for_team"`
-	SkillLevel        string      `json:"skill_level"`
-	TechStack         StringSlice `json:"tech_stack"`
-	UsedPortal        bool        `json:"used_portal"`
-	GithubURL         string      `json:"github_url,omitempty"`
-	Source            string      `json:"-"`
-	TshirtSize        string      `json:"-"`
-	Dietary           string      `json:"-"`
-	Status            string      `json:"status"`
-	AdminNotes        string      `json:"-"`
-	CreatedAt         time.Time   `json:"created_at"`
-	UpdatedAt         time.Time   `json:"-"`
+	ID          uint      `json:"id"`
+	Nickname    string    `json:"nickname"`
+	Email       string    `json:"email"`
+	Description string    `json:"description"`
+	PortalURL   string    `json:"portal_url"`
+	Status      string    `json:"status"`
+	AdminNotes  string    `json:"-"`
+	CreatedAt   time.Time `json:"created_at"`
+	UpdatedAt   time.Time `json:"-"`
+}
+
+// ApplicationPublic - 공개용 (이메일 제외)
+type ApplicationPublic struct {
+	ID          uint   `json:"id"`
+	Nickname    string `json:"nickname"`
+	Description string `json:"description"`
+	PortalURL   string `json:"portal_url"`
 }
 
 type ApplicationInput struct {
-	Name              string   `json:"name"`
-	Email             string   `json:"email"`
-	Phone             string   `json:"phone"`
-	Organization      string   `json:"organization"`
-	Role              string   `json:"role"`
-	ParticipationType string   `json:"participation_type"`
-	TeamName          string   `json:"team_name"`
-	TeamSize          int      `json:"team_size"`
-	LookingForTeam    bool     `json:"looking_for_team"`
-	SkillLevel        string   `json:"skill_level"`
-	TechStack         []string `json:"tech_stack"`
-	UsedPortal        bool     `json:"used_portal"`
-	GithubURL         string   `json:"github_url"`
-	Source            string   `json:"source"`
-	TshirtSize        string   `json:"tshirt_size"`
-	Dietary           string   `json:"dietary"`
-	AgreeTerms        bool     `json:"agree_terms"`
+	Nickname    string `json:"nickname"`
+	Email       string `json:"email"`
+	Password    string `json:"password"`
+	Description string `json:"description"`
+	PortalURL   string `json:"portal_url"`
+}
+
+type ApplicationUpdateInput struct {
+	Nickname    string `json:"nickname"`
+	Email       string `json:"email"`
+	Password    string `json:"password"`
+	Description string `json:"description"`
+	PortalURL   string `json:"portal_url"`
 }
 
 type ApplicationAdmin struct {
 	Application
-	Phone      string `json:"phone"`
-	Source     string `json:"source"`
-	TshirtSize string `json:"tshirt_size"`
-	Dietary    string `json:"dietary"`
-	AdminNotes string `json:"admin_notes"`
+	AdminNotes string    `json:"admin_notes"`
 	UpdatedAt  time.Time `json:"updated_at"`
 }
 
 type ApplicationFilter struct {
-	ParticipationType string
-	Role              string
-	Status            string
-	Search            string
-	Page              int
-	PageSize          int
+	Status   string
+	Search   string
+	Page     int
+	PageSize int
 }
 
 type ApplicationStats struct {
-	Total         int `json:"total"`
-	Teams         int `json:"teams"`
-	Solo          int `json:"solo"`
-	LookingForTeam int `json:"looking_for_team"`
-	Pending       int `json:"pending"`
-	Approved      int `json:"approved"`
-	Rejected      int `json:"rejected"`
+	Total    int `json:"total"`
+	Pending  int `json:"pending"`
+	Approved int `json:"approved"`
+	Rejected int `json:"rejected"`
 }
 
 type PaginatedResponse struct {

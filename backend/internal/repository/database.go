@@ -29,22 +29,11 @@ func migrate(db *sql.DB) error {
 	schema := `
 	CREATE TABLE IF NOT EXISTS applications (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
-		name TEXT NOT NULL,
+		nickname TEXT NOT NULL UNIQUE,
 		email TEXT NOT NULL UNIQUE,
-		phone TEXT NOT NULL,
-		organization TEXT,
-		role TEXT NOT NULL,
-		participation_type TEXT NOT NULL,
-		team_name TEXT,
-		team_size INTEGER DEFAULT 1,
-		looking_for_team INTEGER DEFAULT 0,
-		skill_level TEXT NOT NULL,
-		tech_stack TEXT DEFAULT '[]',
-		used_portal INTEGER DEFAULT 0,
-		github_url TEXT,
-		source TEXT,
-		tshirt_size TEXT,
-		dietary TEXT,
+		password TEXT NOT NULL,
+		description TEXT,
+		portal_url TEXT,
 		status TEXT DEFAULT 'pending',
 		admin_notes TEXT,
 		created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -52,8 +41,8 @@ func migrate(db *sql.DB) error {
 	);
 
 	CREATE INDEX IF NOT EXISTS idx_applications_email ON applications(email);
+	CREATE INDEX IF NOT EXISTS idx_applications_nickname ON applications(nickname);
 	CREATE INDEX IF NOT EXISTS idx_applications_status ON applications(status);
-	CREATE INDEX IF NOT EXISTS idx_applications_participation_type ON applications(participation_type);
 	`
 
 	_, err := db.Exec(schema)

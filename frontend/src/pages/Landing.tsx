@@ -82,8 +82,8 @@ function useCountdown(targetDate: Date) {
 }
 
 export default function Landing() {
-  // 2025년 12월 14일 00:00 (한국 시간)
-  const targetDate = new Date('2025-12-14T00:00:00+09:00')
+  // 2025년 12월 26일 00:00 (한국 시간)
+  const targetDate = new Date('2025-12-26T00:00:00+09:00')
   const { days, hours, minutes, seconds } = useCountdown(targetDate)
 
   return (
@@ -104,7 +104,7 @@ export default function Landing() {
               <h2 className="text-white/80 text-sm sm:text-base font-normal leading-normal md:text-lg max-w-lg">
                 서버 없이 앱을 만들고, 세상과 공유하세요. 바이브 코딩의 시작!
               </h2>
-              <p className="text-primary font-bold text-base sm:text-lg mt-2">2025년 12월 12-14일</p>
+              <p className="text-primary font-bold text-base sm:text-lg mt-2">2025년 12월 12-26일</p>
             </div>
 
             {/* Countdown */}
@@ -211,9 +211,9 @@ export default function Landing() {
               <div className="absolute top-0 left-1/2 w-0.5 h-full bg-primary/30 transform -translate-x-1/2 md:hidden"></div>
               {[
                 { title: '개회식', date: '12월 12일 오후 6시' },
-                { title: '바이브 기간', date: '12월 12-14일' },
-                { title: '심사', date: '12월 14일 오후 2시' },
-                { title: '폐회식', date: '12월 14일 오후 6시' },
+                { title: '바이브 기간', date: '12월 12-26일' },
+                { title: '심사', date: '12월 26일 오후 2시' },
+                { title: '폐회식', date: '12월 26일 오후 6시' },
               ].map((event, idx) => (
                 <div
                   key={event.title}

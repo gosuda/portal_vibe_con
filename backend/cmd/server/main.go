@@ -65,6 +65,7 @@ func main() {
 	r.Route("/api", func(r chi.Router) {
 		r.Route("/applications", func(r chi.Router) {
 			r.Post("/", appHandler.Create)
+			r.Put("/", appHandler.Update)
 			r.Get("/", appHandler.List)
 			r.Get("/stats", appHandler.GetStats)
 		})

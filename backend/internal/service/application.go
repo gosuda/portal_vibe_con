@@ -7,13 +7,16 @@ import (
 
 	"github.com/gosuda/portal-vibecon/internal/model"
 	"github.com/gosuda/portal-vibecon/internal/repository"
+	"golang.org/x/crypto/bcrypt"
 )
 
 var (
-	ErrInvalidInput     = errors.New("invalid input")
-	ErrEmailExists      = errors.New("email already registered")
+	ErrInvalidInput        = errors.New("invalid input")
+	ErrEmailExists         = errors.New("email already registered")
+	ErrNicknameExists      = errors.New("nickname already registered")
 	ErrApplicationNotFound = errors.New("application not found")
-	ErrInvalidStatus    = errors.New("invalid status")
+	ErrInvalidStatus       = errors.New("invalid status")
+	ErrInvalidPassword     = errors.New("invalid password")
 )
 
 type ApplicationService struct {
@@ -34,12 +37,63 @@ func (s *ApplicationService) CreateApplication(input *model.ApplicationInput) (*
 		return nil, ErrEmailExists
 	}
 
-	return s.repo.Create(input)
+	existingNickname, _ := s.repo.GetByNickname(input.Nickname)
+	if existingNickname != nil {
+		return nil, ErrNicknameExists
+	}
+
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)
+	if err != nil {
+		return nil, err
+	}
+
+	return s.repo.Create(input, string(hashedPassword))
+}
+
+func (s *ApplicationService) UpdateApplication(input *model.ApplicationUpdateInput) (*model.Application, error) {
+	if err := s.validateUpdateInput(input); err != nil {
+		return nil, err
+	}
+
+	existing, err := s.repo.GetByEmail(input.Email)
+	if err != nil {
+		return nil, ErrApplicationNotFound
+	}
+
+	storedPassword, err := s.repo.GetPasswordByEmail(input.Email)
+	if err != nil {
+		return nil, ErrApplicationNotFound
+	}
+
+	if err := bcrypt.CompareHashAndPassword([]byte(storedPassword), []byte(input.Password)); err != nil {
+		return nil, ErrInvalidPassword
+	}
+
+	// 빈 값이면 기존 값 유지
+	if strings.TrimSpace(input.Nickname) == "" {
+		input.Nickname = existing.Nickname
+	}
+	if strings.TrimSpace(input.Description) == "" {
+		input.Description = existing.Description
+	}
+	if strings.TrimSpace(input.PortalURL) == "" {
+		input.PortalURL = existing.PortalURL
+	}
+
+	// 닉네임이 변경되었을 때만 중복 체크
+	if input.Nickname != existing.Nickname {
+		existingNickname, _ := s.repo.GetByNickname(input.Nickname)
+		if existingNickname != nil {
+			return nil, ErrNicknameExists
+		}
+	}
+
+	return s.repo.Update(input.Email, input)
 }
 
 func (s *ApplicationService) validateInput(input *model.ApplicationInput) error {
-	if strings.TrimSpace(input.Name) == "" {
-		return errors.New("name is required")
+	if strings.TrimSpace(input.Nickname) == "" {
+		return errors.New("nickname is required")
 	}
 	if strings.TrimSpace(input.Email) == "" {
 		return errors.New("email is required")
@@ -47,30 +101,22 @@ func (s *ApplicationService) validateInput(input *model.ApplicationInput) error 
 	if _, err := mail.ParseAddress(input.Email); err != nil {
 		return errors.New("invalid email format")
 	}
-	if strings.TrimSpace(input.Phone) == "" {
-		return errors.New("phone is required")
+	if strings.TrimSpace(input.Password) == "" {
+		return errors.New("password is required")
 	}
-	if strings.TrimSpace(input.Role) == "" {
-		return errors.New("role is required")
-	}
-
-	validRoles := map[string]bool{"developer": true, "designer": true, "pm": true, "other": true}
-	if !validRoles[input.Role] {
-		return errors.New("invalid role")
+	if len(input.Password) < 4 {
+		return errors.New("password must be at least 4 characters")
 	}
 
-	validTypes := map[string]bool{"solo": true, "team": true}
-	if !validTypes[input.ParticipationType] {
-		return errors.New("invalid participation type")
-	}
+	return nil
+}
 
-	validLevels := map[string]bool{"beginner": true, "intermediate": true, "advanced": true}
-	if !validLevels[input.SkillLevel] {
-		return errors.New("invalid skill level")
+func (s *ApplicationService) validateUpdateInput(input *model.ApplicationUpdateInput) error {
+	if strings.TrimSpace(input.Email) == "" {
+		return errors.New("email is required")
 	}
-
-	if !input.AgreeTerms {
-		return errors.New("must agree to terms")
+	if strings.TrimSpace(input.Password) == "" {
+		return errors.New("password is required")
 	}
 
 	return nil

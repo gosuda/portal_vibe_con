@@ -30,6 +30,8 @@ func (h *ApplicationHandler) Create(w http.ResponseWriter, r *http.Request) {
 		switch err {
 		case service.ErrEmailExists:
 			respondError(w, http.StatusConflict, "Email already registered")
+		case service.ErrNicknameExists:
+			respondError(w, http.StatusConflict, "Nickname already registered")
 		default:
 			respondError(w, http.StatusBadRequest, err.Error())
 		}
@@ -39,13 +41,36 @@ func (h *ApplicationHandler) Create(w http.ResponseWriter, r *http.Request) {
 	respondJSON(w, http.StatusCreated, app)
 }
 
+func (h *ApplicationHandler) Update(w http.ResponseWriter, r *http.Request) {
+	var input model.ApplicationUpdateInput
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		respondError(w, http.StatusBadRequest, "Invalid request body")
+		return
+	}
+
+	app, err := h.svc.UpdateApplication(&input)
+	if err != nil {
+		switch err {
+		case service.ErrApplicationNotFound:
+			respondError(w, http.StatusNotFound, "Application not found")
+		case service.ErrInvalidPassword:
+			respondError(w, http.StatusUnauthorized, "Invalid password")
+		case service.ErrNicknameExists:
+			respondError(w, http.StatusConflict, "Nickname already registered")
+		default:
+			respondError(w, http.StatusBadRequest, err.Error())
+		}
+		return
+	}
+
+	respondJSON(w, http.StatusOK, app)
+}
+
 func (h *ApplicationHandler) List(w http.ResponseWriter, r *http.Request) {
 	filter := &model.ApplicationFilter{
-		ParticipationType: r.URL.Query().Get("type"),
-		Role:              r.URL.Query().Get("role"),
-		Search:            r.URL.Query().Get("search"),
-		Page:              parseIntOrDefault(r.URL.Query().Get("page"), 1),
-		PageSize:          parseIntOrDefault(r.URL.Query().Get("page_size"), 20),
+		Search:   r.URL.Query().Get("search"),
+		Page:     parseIntOrDefault(r.URL.Query().Get("page"), 1),
+		PageSize: parseIntOrDefault(r.URL.Query().Get("page_size"), 20),
 	}
 
 	result, err := h.svc.ListApplications(filter)
@@ -69,12 +94,10 @@ func (h *ApplicationHandler) GetStats(w http.ResponseWriter, r *http.Request) {
 
 func (h *ApplicationHandler) AdminList(w http.ResponseWriter, r *http.Request) {
 	filter := &model.ApplicationFilter{
-		ParticipationType: r.URL.Query().Get("type"),
-		Role:              r.URL.Query().Get("role"),
-		Status:            r.URL.Query().Get("status"),
-		Search:            r.URL.Query().Get("search"),
-		Page:              parseIntOrDefault(r.URL.Query().Get("page"), 1),
-		PageSize:          parseIntOrDefault(r.URL.Query().Get("page_size"), 20),
+		Status:   r.URL.Query().Get("status"),
+		Search:   r.URL.Query().Get("search"),
+		Page:     parseIntOrDefault(r.URL.Query().Get("page"), 1),
+		PageSize: parseIntOrDefault(r.URL.Query().Get("page_size"), 20),
 	}
 
 	result, err := h.svc.ListAllApplications(filter)
@@ -145,27 +168,14 @@ func (h *ApplicationHandler) AdminExport(w http.ResponseWriter, r *http.Request)
 	w.Header().Set("Content-Type", "text/csv")
 	w.Header().Set("Content-Disposition", "attachment; filename=applications.csv")
 
-	w.Write([]byte("ID,Name,Email,Phone,Organization,Role,ParticipationType,TeamName,TeamSize,LookingForTeam,SkillLevel,TechStack,UsedPortal,GithubURL,Source,TshirtSize,Dietary,Status,AdminNotes,CreatedAt\n"))
+	w.Write([]byte("ID,Nickname,Email,Description,PortalURL,Status,AdminNotes,CreatedAt\n"))
 
 	for _, app := range applications {
-		techStack, _ := json.Marshal(app.TechStack)
 		line := strconv.FormatUint(uint64(app.ID), 10) + "," +
-			escapeCSV(app.Name) + "," +
+			escapeCSV(app.Nickname) + "," +
 			escapeCSV(app.Email) + "," +
-			escapeCSV(app.Phone) + "," +
-			escapeCSV(app.Organization) + "," +
-			escapeCSV(app.Role) + "," +
-			escapeCSV(app.ParticipationType) + "," +
-			escapeCSV(app.TeamName) + "," +
-			strconv.Itoa(app.TeamSize) + "," +
-			strconv.FormatBool(app.LookingForTeam) + "," +
-			escapeCSV(app.SkillLevel) + "," +
-			escapeCSV(string(techStack)) + "," +
-			strconv.FormatBool(app.UsedPortal) + "," +
-			escapeCSV(app.GithubURL) + "," +
-			escapeCSV(app.Source) + "," +
-			escapeCSV(app.TshirtSize) + "," +
-			escapeCSV(app.Dietary) + "," +
+			escapeCSV(app.Description) + "," +
+			escapeCSV(app.PortalURL) + "," +
 			escapeCSV(app.Status) + "," +
 			escapeCSV(app.AdminNotes) + "," +
 			app.CreatedAt.Format("2006-01-02 15:04:05") + "\n"

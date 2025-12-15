@@ -13,47 +13,40 @@ const API_BASE_URL = getApiBaseUrl()
 
 export interface Application {
   id: number
-  name: string
+  nickname: string
   email: string
-  organization: string
-  role: string
-  participation_type: string
-  team_name?: string
-  team_size: number
-  looking_for_team: boolean
-  skill_level: string
-  tech_stack: string[]
-  used_portal: boolean
-  github_url?: string
+  description: string
+  portal_url: string
   status: string
   created_at: string
 }
 
+// 공개용 참가자 정보 (이메일 제외)
+export interface ApplicationPublic {
+  id: number
+  nickname: string
+  description: string
+  portal_url: string
+}
+
 export interface ApplicationInput {
-  name: string
+  nickname: string
   email: string
-  phone: string
-  organization: string
-  role: string
-  participation_type: string
-  team_name: string
-  team_size: number
-  looking_for_team: boolean
-  skill_level: string
-  tech_stack: string[]
-  used_portal: boolean
-  github_url: string
-  source: string
-  tshirt_size: string
-  dietary: string
-  agree_terms: boolean
+  password: string
+  description: string
+  portal_url: string
+}
+
+export interface ApplicationUpdateInput {
+  nickname: string
+  email: string
+  password: string
+  description: string
+  portal_url: string
 }
 
 export interface ApplicationStats {
   total: number
-  teams: number
-  solo: number
-  looking_for_team: number
   pending: number
   approved: number
   rejected: number
@@ -68,8 +61,6 @@ export interface PaginatedResponse<T> {
 }
 
 export interface ApplicationFilter {
-  type?: string
-  role?: string
   status?: string
   search?: string
   page?: number
@@ -78,11 +69,8 @@ export interface ApplicationFilter {
 
 // Admin interfaces
 export interface ApplicationAdmin extends Application {
-  phone: string
-  source: string
-  tshirt_size: string
-  dietary: string
   admin_notes: string
+  updated_at: string
 }
 
 class ApiClient {
@@ -107,10 +95,8 @@ class ApiClient {
     return response.json()
   }
 
-  async getApplications(filter: ApplicationFilter = {}): Promise<PaginatedResponse<Application>> {
+  async getApplications(filter: ApplicationFilter = {}): Promise<PaginatedResponse<ApplicationPublic>> {
     const params = new URLSearchParams()
-    if (filter.type) params.set('type', filter.type)
-    if (filter.role) params.set('role', filter.role)
     if (filter.search) params.set('search', filter.search)
     if (filter.page) params.set('page', String(filter.page))
     if (filter.page_size) params.set('page_size', String(filter.page_size))
@@ -134,11 +120,39 @@ class ApiClient {
     return response.json()
   }
 
+  async updateApplication(input: ApplicationUpdateInput): Promise<Application> {
+    const response = await fetch(`${this.baseUrl}/api/applications`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    })
+
+    if (response.status === 401) {
+      throw new Error('비밀번호가 올바르지 않습니다')
+    }
+
+    if (response.status === 404) {
+      throw new Error('등록된 이메일을 찾을 수 없습니다')
+    }
+
+    if (response.status === 409) {
+      throw new Error('이미 사용중인 닉네임입니다')
+    }
+
+    if (!response.ok) {
+      const error = await response.json()
+      throw new Error(error.error || '수정에 실패했습니다')
+    }
+
+    return response.json()
+  }
+
   // Admin methods
-  async adminGetApplications(password: string, filter: ApplicationFilter = {}): Promise<PaginatedResponse<ApplicationAdmin>> {
+  async adminGetApplications(
+    password: string,
+    filter: ApplicationFilter = {}
+  ): Promise<PaginatedResponse<ApplicationAdmin>> {
     const params = new URLSearchParams()
-    if (filter.type) params.set('type', filter.type)
-    if (filter.role) params.set('role', filter.role)
     if (filter.status) params.set('status', filter.status)
     if (filter.search) params.set('search', filter.search)
     if (filter.page) params.set('page', String(filter.page))

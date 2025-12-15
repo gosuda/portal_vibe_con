@@ -17,28 +17,16 @@ func NewApplicationRepository(db *sql.DB) *ApplicationRepository {
 	return &ApplicationRepository{db: db}
 }
 
-func (r *ApplicationRepository) Create(input *model.ApplicationInput) (*model.Application, error) {
-	techStack := model.StringSlice(input.TechStack)
-	techStackJSON, err := techStack.Value()
-	if err != nil {
-		return nil, err
-	}
-
+func (r *ApplicationRepository) Create(input *model.ApplicationInput, hashedPassword string) (*model.Application, error) {
 	query := `
 		INSERT INTO applications (
-			name, email, phone, organization, role,
-			participation_type, team_name, team_size, looking_for_team,
-			skill_level, tech_stack, used_portal, github_url,
-			source, tshirt_size, dietary, status, created_at, updated_at
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)
+			nickname, email, password, description, portal_url, status, created_at, updated_at
+		) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)
 	`
 
 	now := time.Now()
 	result, err := r.db.Exec(query,
-		input.Name, input.Email, input.Phone, input.Organization, input.Role,
-		input.ParticipationType, input.TeamName, input.TeamSize, input.LookingForTeam,
-		input.SkillLevel, techStackJSON, input.UsedPortal, input.GithubURL,
-		input.Source, input.TshirtSize, input.Dietary, now, now,
+		input.Nickname, input.Email, hashedPassword, input.Description, input.PortalURL, now, now,
 	)
 	if err != nil {
 		return nil, err
@@ -54,90 +42,108 @@ func (r *ApplicationRepository) Create(input *model.ApplicationInput) (*model.Ap
 
 func (r *ApplicationRepository) GetByID(id uint) (*model.Application, error) {
 	query := `
-		SELECT id, name, email, phone, organization, role,
-			participation_type, team_name, team_size, looking_for_team,
-			skill_level, tech_stack, used_portal, github_url,
-			source, tshirt_size, dietary, status, admin_notes, created_at, updated_at
+		SELECT id, nickname, email, description, portal_url, status, admin_notes, created_at, updated_at
 		FROM applications WHERE id = ?
 	`
 
 	var app model.Application
-	var techStack string
-	var adminNotes, teamName, githubURL, source, tshirtSize, dietary sql.NullString
+	var description, portalURL, adminNotes sql.NullString
 
 	err := r.db.QueryRow(query, id).Scan(
-		&app.ID, &app.Name, &app.Email, &app.Phone, &app.Organization, &app.Role,
-		&app.ParticipationType, &teamName, &app.TeamSize, &app.LookingForTeam,
-		&app.SkillLevel, &techStack, &app.UsedPortal, &githubURL,
-		&source, &tshirtSize, &dietary, &app.Status, &adminNotes, &app.CreatedAt, &app.UpdatedAt,
+		&app.ID, &app.Nickname, &app.Email, &description, &portalURL,
+		&app.Status, &adminNotes, &app.CreatedAt, &app.UpdatedAt,
 	)
 	if err != nil {
 		return nil, err
 	}
 
-	app.TeamName = teamName.String
-	app.GithubURL = githubURL.String
-	app.Source = source.String
-	app.TshirtSize = tshirtSize.String
-	app.Dietary = dietary.String
+	app.Description = description.String
+	app.PortalURL = portalURL.String
 	app.AdminNotes = adminNotes.String
-	app.TechStack.Scan([]byte(techStack))
 
 	return &app, nil
 }
 
 func (r *ApplicationRepository) GetByEmail(email string) (*model.Application, error) {
 	query := `
-		SELECT id, name, email, phone, organization, role,
-			participation_type, team_name, team_size, looking_for_team,
-			skill_level, tech_stack, used_portal, github_url,
-			source, tshirt_size, dietary, status, admin_notes, created_at, updated_at
+		SELECT id, nickname, email, description, portal_url, status, admin_notes, created_at, updated_at
 		FROM applications WHERE email = ?
 	`
 
 	var app model.Application
-	var techStack string
-	var adminNotes, teamName, githubURL, source, tshirtSize, dietary sql.NullString
+	var description, portalURL, adminNotes sql.NullString
 
 	err := r.db.QueryRow(query, email).Scan(
-		&app.ID, &app.Name, &app.Email, &app.Phone, &app.Organization, &app.Role,
-		&app.ParticipationType, &teamName, &app.TeamSize, &app.LookingForTeam,
-		&app.SkillLevel, &techStack, &app.UsedPortal, &githubURL,
-		&source, &tshirtSize, &dietary, &app.Status, &adminNotes, &app.CreatedAt, &app.UpdatedAt,
+		&app.ID, &app.Nickname, &app.Email, &description, &portalURL,
+		&app.Status, &adminNotes, &app.CreatedAt, &app.UpdatedAt,
 	)
 	if err != nil {
 		return nil, err
 	}
 
-	app.TeamName = teamName.String
-	app.GithubURL = githubURL.String
-	app.Source = source.String
-	app.TshirtSize = tshirtSize.String
-	app.Dietary = dietary.String
+	app.Description = description.String
+	app.PortalURL = portalURL.String
 	app.AdminNotes = adminNotes.String
-	app.TechStack.Scan([]byte(techStack))
 
 	return &app, nil
 }
 
-func (r *ApplicationRepository) List(filter *model.ApplicationFilter) ([]model.Application, int, error) {
+func (r *ApplicationRepository) GetByNickname(nickname string) (*model.Application, error) {
+	query := `
+		SELECT id, nickname, email, description, portal_url, status, admin_notes, created_at, updated_at
+		FROM applications WHERE nickname = ?
+	`
+
+	var app model.Application
+	var description, portalURL, adminNotes sql.NullString
+
+	err := r.db.QueryRow(query, nickname).Scan(
+		&app.ID, &app.Nickname, &app.Email, &description, &portalURL,
+		&app.Status, &adminNotes, &app.CreatedAt, &app.UpdatedAt,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	app.Description = description.String
+	app.PortalURL = portalURL.String
+	app.AdminNotes = adminNotes.String
+
+	return &app, nil
+}
+
+func (r *ApplicationRepository) GetPasswordByEmail(email string) (string, error) {
+	var password string
+	err := r.db.QueryRow("SELECT password FROM applications WHERE email = ?", email).Scan(&password)
+	return password, err
+}
+
+func (r *ApplicationRepository) Update(email string, input *model.ApplicationUpdateInput) (*model.Application, error) {
+	query := `
+		UPDATE applications
+		SET nickname = ?, description = ?, portal_url = ?, updated_at = ?
+		WHERE email = ?
+	`
+
+	_, err := r.db.Exec(query,
+		input.Nickname, input.Description, input.PortalURL, time.Now(), email,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return r.GetByEmail(email)
+}
+
+func (r *ApplicationRepository) List(filter *model.ApplicationFilter) ([]model.ApplicationPublic, int, error) {
 	var conditions []string
 	var args []interface{}
 
-	if filter.ParticipationType != "" {
-		conditions = append(conditions, "participation_type = ?")
-		args = append(args, filter.ParticipationType)
-	}
-	if filter.Role != "" {
-		conditions = append(conditions, "role = ?")
-		args = append(args, filter.Role)
-	}
-	if filter.Status != "" {
-		conditions = append(conditions, "status = ?")
-		args = append(args, filter.Status)
-	}
+	// 공개 목록은 승인된 것과 대기중인 것 표시 (거부된 것 제외)
+	conditions = append(conditions, "status != 'rejected'")
+
 	if filter.Search != "" {
-		conditions = append(conditions, "(name LIKE ? OR team_name LIKE ?)")
+		conditions = append(conditions, "(nickname LIKE ? OR description LIKE ?)")
 		searchTerm := "%" + filter.Search + "%"
 		args = append(args, searchTerm, searchTerm)
 	}
@@ -162,9 +168,7 @@ func (r *ApplicationRepository) List(filter *model.ApplicationFilter) ([]model.A
 	offset := (filter.Page - 1) * filter.PageSize
 
 	query := fmt.Sprintf(`
-		SELECT id, name, email, organization, role,
-			participation_type, team_name, team_size, looking_for_team,
-			skill_level, tech_stack, used_portal, github_url, status, created_at
+		SELECT id, nickname, description, portal_url
 		FROM applications %s
 		ORDER BY created_at DESC
 		LIMIT ? OFFSET ?
@@ -177,24 +181,20 @@ func (r *ApplicationRepository) List(filter *model.ApplicationFilter) ([]model.A
 	}
 	defer rows.Close()
 
-	var applications []model.Application
+	var applications []model.ApplicationPublic
 	for rows.Next() {
-		var app model.Application
-		var techStack string
-		var teamName, githubURL sql.NullString
+		var app model.ApplicationPublic
+		var description, portalURL sql.NullString
 
 		err := rows.Scan(
-			&app.ID, &app.Name, &app.Email, &app.Organization, &app.Role,
-			&app.ParticipationType, &teamName, &app.TeamSize, &app.LookingForTeam,
-			&app.SkillLevel, &techStack, &app.UsedPortal, &githubURL, &app.Status, &app.CreatedAt,
+			&app.ID, &app.Nickname, &description, &portalURL,
 		)
 		if err != nil {
 			return nil, 0, err
 		}
 
-		app.TeamName = teamName.String
-		app.GithubURL = githubURL.String
-		app.TechStack.Scan([]byte(techStack))
+		app.Description = description.String
+		app.PortalURL = portalURL.String
 		applications = append(applications, app)
 	}
 
@@ -205,20 +205,12 @@ func (r *ApplicationRepository) ListAll(filter *model.ApplicationFilter) ([]mode
 	var conditions []string
 	var args []interface{}
 
-	if filter.ParticipationType != "" {
-		conditions = append(conditions, "participation_type = ?")
-		args = append(args, filter.ParticipationType)
-	}
-	if filter.Role != "" {
-		conditions = append(conditions, "role = ?")
-		args = append(args, filter.Role)
-	}
 	if filter.Status != "" {
 		conditions = append(conditions, "status = ?")
 		args = append(args, filter.Status)
 	}
 	if filter.Search != "" {
-		conditions = append(conditions, "(name LIKE ? OR team_name LIKE ? OR email LIKE ?)")
+		conditions = append(conditions, "(nickname LIKE ? OR email LIKE ? OR description LIKE ?)")
 		searchTerm := "%" + filter.Search + "%"
 		args = append(args, searchTerm, searchTerm, searchTerm)
 	}
@@ -243,10 +235,7 @@ func (r *ApplicationRepository) ListAll(filter *model.ApplicationFilter) ([]mode
 	offset := (filter.Page - 1) * filter.PageSize
 
 	query := fmt.Sprintf(`
-		SELECT id, name, email, phone, organization, role,
-			participation_type, team_name, team_size, looking_for_team,
-			skill_level, tech_stack, used_portal, github_url,
-			source, tshirt_size, dietary, status, admin_notes, created_at, updated_at
+		SELECT id, nickname, email, description, portal_url, status, admin_notes, created_at, updated_at
 		FROM applications %s
 		ORDER BY created_at DESC
 		LIMIT ? OFFSET ?
@@ -262,26 +251,19 @@ func (r *ApplicationRepository) ListAll(filter *model.ApplicationFilter) ([]mode
 	var applications []model.ApplicationAdmin
 	for rows.Next() {
 		var app model.ApplicationAdmin
-		var techStack string
-		var teamName, githubURL, source, tshirtSize, dietary, adminNotes sql.NullString
+		var description, portalURL, adminNotes sql.NullString
 
 		err := rows.Scan(
-			&app.ID, &app.Name, &app.Email, &app.Phone, &app.Organization, &app.Role,
-			&app.ParticipationType, &teamName, &app.TeamSize, &app.LookingForTeam,
-			&app.SkillLevel, &techStack, &app.UsedPortal, &githubURL,
-			&source, &tshirtSize, &dietary, &app.Status, &adminNotes, &app.CreatedAt, &app.UpdatedAt,
+			&app.ID, &app.Nickname, &app.Email, &description, &portalURL,
+			&app.Status, &adminNotes, &app.CreatedAt, &app.UpdatedAt,
 		)
 		if err != nil {
 			return nil, 0, err
 		}
 
-		app.TeamName = teamName.String
-		app.GithubURL = githubURL.String
-		app.Source = source.String
-		app.TshirtSize = tshirtSize.String
-		app.Dietary = dietary.String
+		app.Description = description.String
+		app.PortalURL = portalURL.String
 		app.AdminNotes = adminNotes.String
-		app.TechStack.Scan([]byte(techStack))
 		applications = append(applications, app)
 	}
 
@@ -298,13 +280,10 @@ func (r *ApplicationRepository) GetStats() (*model.ApplicationStats, error) {
 	stats := &model.ApplicationStats{}
 
 	queries := map[string]*int{
-		"SELECT COUNT(*) FROM applications":                               &stats.Total,
-		"SELECT COUNT(*) FROM applications WHERE participation_type = 'team'": &stats.Teams,
-		"SELECT COUNT(*) FROM applications WHERE participation_type = 'solo'": &stats.Solo,
-		"SELECT COUNT(*) FROM applications WHERE looking_for_team = 1":    &stats.LookingForTeam,
-		"SELECT COUNT(*) FROM applications WHERE status = 'pending'":      &stats.Pending,
-		"SELECT COUNT(*) FROM applications WHERE status = 'approved'":     &stats.Approved,
-		"SELECT COUNT(*) FROM applications WHERE status = 'rejected'":     &stats.Rejected,
+		"SELECT COUNT(*) FROM applications":                           &stats.Total,
+		"SELECT COUNT(*) FROM applications WHERE status = 'pending'":  &stats.Pending,
+		"SELECT COUNT(*) FROM applications WHERE status = 'approved'": &stats.Approved,
+		"SELECT COUNT(*) FROM applications WHERE status = 'rejected'": &stats.Rejected,
 	}
 
 	for query, dest := range queries {
@@ -318,10 +297,7 @@ func (r *ApplicationRepository) GetStats() (*model.ApplicationStats, error) {
 
 func (r *ApplicationRepository) ExportAll() ([]model.ApplicationAdmin, error) {
 	query := `
-		SELECT id, name, email, phone, organization, role,
-			participation_type, team_name, team_size, looking_for_team,
-			skill_level, tech_stack, used_portal, github_url,
-			source, tshirt_size, dietary, status, admin_notes, created_at, updated_at
+		SELECT id, nickname, email, description, portal_url, status, admin_notes, created_at, updated_at
 		FROM applications
 		ORDER BY created_at DESC
 	`
@@ -335,26 +311,19 @@ func (r *ApplicationRepository) ExportAll() ([]model.ApplicationAdmin, error) {
 	var applications []model.ApplicationAdmin
 	for rows.Next() {
 		var app model.ApplicationAdmin
-		var techStack string
-		var teamName, githubURL, source, tshirtSize, dietary, adminNotes sql.NullString
+		var description, portalURL, adminNotes sql.NullString
 
 		err := rows.Scan(
-			&app.ID, &app.Name, &app.Email, &app.Phone, &app.Organization, &app.Role,
-			&app.ParticipationType, &teamName, &app.TeamSize, &app.LookingForTeam,
-			&app.SkillLevel, &techStack, &app.UsedPortal, &githubURL,
-			&source, &tshirtSize, &dietary, &app.Status, &adminNotes, &app.CreatedAt, &app.UpdatedAt,
+			&app.ID, &app.Nickname, &app.Email, &description, &portalURL,
+			&app.Status, &adminNotes, &app.CreatedAt, &app.UpdatedAt,
 		)
 		if err != nil {
 			return nil, err
 		}
 
-		app.TeamName = teamName.String
-		app.GithubURL = githubURL.String
-		app.Source = source.String
-		app.TshirtSize = tshirtSize.String
-		app.Dietary = dietary.String
+		app.Description = description.String
+		app.PortalURL = portalURL.String
 		app.AdminNotes = adminNotes.String
-		app.TechStack.Scan([]byte(techStack))
 		applications = append(applications, app)
 	}
 

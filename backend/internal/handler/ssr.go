@@ -49,9 +49,9 @@ func (h *SSRHandler) Landing(w http.ResponseWriter, r *http.Request) {
 		Description: "서버 없이 앱을 만들고, 세상과 공유하세요. 바이브 코딩의 시작!",
 		URL:         "https://vibecon.portal.dev",
 		Data: map[string]interface{}{
-			"stats":       stats,
-			"targetDate":  "2025-12-14T00:00:00+09:00",
-			"eventDate":   "2025년 12월 12-14일",
+			"stats":      stats,
+			"targetDate": "2025-12-14T00:00:00+09:00",
+			"eventDate":  "2025년 12월 12-26일",
 		},
 	}
 

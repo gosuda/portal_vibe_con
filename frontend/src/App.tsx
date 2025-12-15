@@ -1,15 +1,11 @@
 import { Ssgoi, type SsgoiConfig } from '@ssgoi/react'
-import { scroll, slide } from '@ssgoi/react/view-transitions'
+import { slide } from '@ssgoi/react/view-transitions'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import { Admin, Faq, Landing, Participants, PortalGuide, Prizes, Register, Schedule } from './pages'
 
 const ssgoiConfig: SsgoiConfig = {
-  transitions: [
-    { from: '/', to: '/register', transition: scroll({ direction: 'up' }), symmetric: true },
-    { from: '*', to: '/guide', transition: scroll({ direction: 'up' }), symmetric: true },
-  ],
-  defaultTransition: slide({ direction: 'left' }),
+  defaultTransition: slide({ direction: 'left', spring: { stiffness: 300, damping: 30 } }),
 }
 
 function App() {
